@@ -34,6 +34,10 @@
   .a-open { background: #e6f0ff; color: #1155cc; }
   .a-ignore, .a-ignore_daily { background: #eee; color: #888; }
   .a-suggest_open, .a-suggest_dismiss { background: #eef7ee; color: #2a7a2a; }
+  .a-ask_shown, .a-ask_acted, .a-ask_ignored, .a-suggest_shown, .a-suggest_acted, .a-suggest_dismissed, .a-voice_answer { background: #efe9ff; color: #5b34c9; }
+  #ask table th, #ask table td { text-align: right; white-space: nowrap; }
+  #ask table th:first-child, #ask table td:first-child { text-align: left; }
+  #ask .v { border-left: 2px solid #f0f0f0; }
   .muted { color: #aaa; }
   .tblwrap { overflow-x: auto; }
   .mini { font-size: 12px; padding: 4px 9px; }
@@ -61,6 +65,7 @@
 
   <div class="chips" id="period"></div>
   <div id="summary"></div>
+  <div id="ask"></div>
   <p class="note">카드·판정별·앱별 = 기간 집계(stats, KST 날짜). 아래 목록·반응 필터 = 불러온 행 기준.</p>
   <div class="chips" id="chips"></div>
   <div class="tblwrap"><table id="tbl"><thead></thead><tbody></tbody></table></div>
@@ -68,8 +73,11 @@
 
 <script>
 (function () {
-  var ACTIONS = ['report','star','open','ignore','suggest_open','suggest_dismiss'];
-  var LABELS = { report:'신고🪄', star:'별⭐', open:'열기', ignore:'무반응', ignore_daily:'무반응(일)', suggest_open:'추천 열기', suggest_dismiss:'추천 안 볼래' };
+  var ACTIONS = ['report','star','open','ignore','suggest_open','suggest_dismiss','ask_shown','ask_acted','ask_ignored','suggest_shown','suggest_acted','suggest_dismissed','voice_answer'];
+  var LABELS = { report:'신고🪄', star:'별⭐', open:'열기', ignore:'무반응', ignore_daily:'무반응(일)', suggest_open:'추천 열기', suggest_dismiss:'추천 안 볼래',
+    ask_shown:'질문 노출', ask_acted:'질문 실행', ask_ignored:'질문 무시', suggest_shown:'제안 노출', suggest_acted:'제안 실행', suggest_dismissed:'제안 닫음', voice_answer:'음성 대답' };
+  // [말투3 §5] 질문 종류 표시 이름.
+  var ASK_NAMES = { contact:'연락', missed:'부재중', otp:'인증번호', pay:'결제', payfail:'결제 실패', withdraw:'출금', civic:'고지·납부', event:'일정', group:'단톡', safety:'재난·안전' };
   var PERIODS = [['today','오늘'],['7d','7일'],['30d','30일'],['all','전체']];
   var all = [], filter = 'all', pw = '', period = '7d', cursor = null, st = null, truncated = false;
   // [수정만] = report(신고)만. 켜짐 상태는 localStorage(실패해도 정상 동작 — 기본 꺼짐).
@@ -140,14 +148,42 @@
     }
     var cards = [
       [n('report'),'신고🪄'], [n('star'),'별⭐'], [n('open'),'열기'],
-      [n('ignore') + n('ignore_daily'),'무반응'], [n('suggest_open') + n('suggest_dismiss'),'추천 반응'], [st.total || 0,'전체'],
+      [n('ignore') + n('ignore_daily'),'무반응'], [n('suggest_open') + n('suggest_dismiss'),'추천 반응'],
+      [n('ask_shown') + n('ask_acted') + n('ask_ignored'),'질문 이벤트'], [n('voice_answer'),'음성 대답'], [st.total || 0,'전체'],
     ];
     s.innerHTML = '<div class="cards">' + cards.map(function(c){ return '<div class="card"><div class="n">'+c[0]+'</div><div class="l">'+c[1]+'</div></div>'; }).join('') + '</div>'
       + '<div class="two">'+grp('zi판정별 (기간)',sorted(st.verdict))+grp('앱별 (기간)',sorted(st.app))+'</div>';
   }
 
+  // [말투3 §5] 질문 성과 — 행 = askType, 열 = 변형 1·2·3 각각 노출·실행·실행률(%). 노출 많은 순. stats.ask 키 = "askType:변형:shown|acted|ignored".
+  function renderAsk() {
+    var el = document.getElementById('ask');
+    var ask = st && st.ask;
+    if (!ask || !Object.keys(ask).length) { el.innerHTML = onlyReport ? '' : '<div class="grp"><h3>질문 성과 (기간)</h3><div class="muted">아직 질문 데이터가 없어요</div></div>'; return; }
+    if (onlyReport) { el.innerHTML = ''; return; }
+    var rows = {};
+    Object.keys(ask).forEach(function(k){
+      var p = k.split(':'); if (p.length !== 3) return;
+      var r = rows[p[0]] = rows[p[0]] || { v: {1:{shown:0,acted:0,ignored:0},2:{shown:0,acted:0,ignored:0},3:{shown:0,acted:0,ignored:0}}, shown: 0 };
+      if (!r.v[p[1]]) return;
+      r.v[p[1]][p[2]] = Number(ask[k]) || 0;
+      if (p[2] === 'shown') r.shown += Number(ask[k]) || 0;
+    });
+    var order = Object.keys(rows).sort(function(a,b){ return rows[b].shown - rows[a].shown; });
+    var pct = function(a, s){ return s ? Math.round(a * 100 / s) + '%' : '–'; };
+    var head = '<tr><th rowspan="2">질문 종류</th>' + [1,2,3].map(function(v){ return '<th colspan="3" class="v" style="text-align:center">변형 '+v+'</th>'; }).join('') + '</tr>'
+      + '<tr>' + [1,2,3].map(function(){ return '<th class="v">노출</th><th>실행</th><th>실행률</th>'; }).join('') + '</tr>';
+    var body = order.map(function(t){
+      return '<tr><td>'+esc(ASK_NAMES[t]||t)+'</td>' + [1,2,3].map(function(v){
+        var c = rows[t].v[v]; return '<td class="v">'+c.shown+'</td><td>'+c.acted+'</td><td>'+pct(c.acted, c.shown)+'</td>';
+      }).join('') + '</tr>';
+    }).join('');
+    el.innerHTML = '<div class="grp"><h3>질문 성과 (기간 · 노출 많은 순)</h3><div class="tblwrap"><table><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div></div>';
+  }
+
   function render() {
     renderSummary();
+    renderAsk();
     var list = shown();
     var chips = document.getElementById('chips');
     chips.style.display = onlyReport ? 'none' : ''; // 수정만이면 반응 필터 무의미

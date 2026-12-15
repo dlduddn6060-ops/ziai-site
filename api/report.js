@@ -18,7 +18,11 @@ const stats = require('./_stats');
 const { isTransient } = require('./_errors');
 
 // 'ignore'(건별)는 구버전 앱 호환용으로 계속 받음.
-const ALLOWED_ACTIONS = ['star', 'open', 'report', 'ignore', 'ignore_daily', 'suggest_open', 'suggest_dismiss'];
+// [말투3 §5] 질문·제안·음성 대답 라벨 추가 — 추가하지 않으면 서버가 이벤트를 버린다(400).
+const ALLOWED_ACTIONS = [
+  'star', 'open', 'report', 'ignore', 'ignore_daily', 'suggest_open', 'suggest_dismiss',
+  ...stats.LABEL_ACTIONS, // ask_shown|ask_acted|ask_ignored|suggest_shown|suggest_acted|suggest_dismissed|voice_answer
+];
 
 module.exports = async (req, res) => {
   if (req.method === 'OPTIONS') {
@@ -49,12 +53,20 @@ module.exports = async (req, res) => {
     if (!stats.isValidDay(day)) return res.status(400).json({ error: 'ignore_daily: day는 yyyy-MM-dd' });
   }
 
+  // [말투3 §5] 새 라벨의 signals = 고정 어휘만(askType|variant|suggestType|voiceResult). 어휘 밖이면 거절 — 원문이 섞여 와도 저장 안 함.
+  let signalsOut = (d.signals || '').toString().slice(0, 500);
+  if (stats.LABEL_ACTIONS.includes(action)) {
+    const parsed = stats.parseLabelSignals(action, d.signals);
+    if (!parsed) return res.status(400).json({ error: action + ': signals는 고정 어휘(askType/variant/suggestType/voiceResult)만' });
+    signalsOut = parsed.normalized;
+  }
+
   // 라벨 allowlist — 이 필드만 저장. 원문류(title/body/summary/sender/memo)는 와도 버림.
   const doc = {
     action,                                                 // 사용자 반응
     app: (d.app || '').toString().slice(0, 200),            // packageName or 앱label (출처)
     ziVerdict: (d.ziVerdict || '').toString().slice(0, 60), // zi 판정(bucket): IMPORTANT/CONTACT/INFO/NOISE/AD...
-    signals: (d.signals || '').toString().slice(0, 500),    // 왜 그 판정: canReply,isGroup,category 등
+    signals: signalsOut,                                    // 왜 그 판정: canReply,isGroup,category 등 (새 라벨은 정규화된 고정 어휘)
     installId: (d.installId || '').toString().slice(0, 64), // 익명 설치ID(재설치 리셋)
     appVersion: (d.appVersion || '').toString().slice(0, 60),
     clientTs: Number(d.ts) || null,
