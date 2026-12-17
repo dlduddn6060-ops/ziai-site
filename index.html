@@ -3,124 +3,291 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>ziai — 먼저 움직이는 AI</title>
-<meta name="description" content="ziai — 먼저 움직이는 AI. 쏟아지는 알림을 알아서 정리합니다." />
+<title>zi — 알림은 zi가 먼저 볼게요</title>
+<meta name="description" content="zi는 쏟아지는 알림을 먼저 읽고, 중요한 것만 알림창 맨 위에 남기는 안드로이드 앱입니다. 가입 없음, 알림 내용은 폰에만." />
+<meta property="og:title" content="zi — 알림은 zi가 먼저 볼게요" />
+<meta property="og:description" content="중요한 건 맨 위에, 나머지는 조용히. 가입 없이, 내용은 폰에만." />
+<meta property="og:image" content="/zi_feature_1024x500.png" />
+<link rel="icon" href="/zi_icon_512.png" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; }
-  body { font-family: -apple-system, "Segoe UI", Roboto, "Apple SD Gothic Neo", sans-serif;
-         color: #111; background: #fff; line-height: 1.6; -webkit-font-smoothing: antialiased;
-         min-height: 100vh; display: flex; flex-direction: column; }
-  .wrap { max-width: 560px; width: 100%; margin: 0 auto; padding: 0 24px;
-          flex: 1; display: flex; flex-direction: column; }
-  .langbar { display: flex; justify-content: flex-end; padding: 18px 0 0; }
-  .langbar button { font: inherit; font-size: 13px; color: #888; background: none; border: 1px solid #e5e5e5;
-         border-radius: 999px; padding: 5px 12px; cursor: pointer; }
-  .langbar button:hover { color: #111; border-color: #ccc; }
-  .main { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 24px 0 36px; }
-  header { text-align: center; }
-  .logo { width: 92px; height: 92px; border-radius: 22px; background: #fff;
-          border: 1px solid #ececec; display: inline-flex; align-items: center; justify-content: center; }
-  .logo svg { width: 54px; height: 54px; }
-  .tag { font-size: 18px; color: #444; margin: 26px 0 0; }
-  .brand { font-weight: 700;
-           background: linear-gradient(120deg, #4f46e5, #2563eb, #06b6d4);
-           -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .points { display: grid; gap: 14px; margin: 48px 0 0; }
-  .point { border: 1px solid #eee; border-radius: 14px; overflow: hidden; }
-  .point summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 18px 20px; }
-  .point summary::-webkit-details-marker { display: none; }
-  .point .icon { width: 22px; height: 22px; color: #2563eb; flex: none; }
-  .point .ptitle { font-size: 15px; font-weight: 600; flex: 1; }
-  .point .chev { width: 16px; height: 16px; color: #c4c4c4; flex: none; transition: transform .2s; }
-  .point[open] .chev { transform: rotate(180deg); }
-  .point .desc { padding: 0 20px 18px 54px; font-size: 14px; color: #666; }
-  footer { padding: 22px 0 30px; text-align: center; font-size: 13px; color: #999;
-           border-top: 1px solid #f0f0f0; }
-  footer a { color: #555; text-decoration: none; }
-  footer a:hover { text-decoration: underline; }
-  .dot { margin: 0 8px; color: #ccc; }
-  [data-lang="en"] .ko, [data-lang="ko"] .en { display: none; }
+  :root{
+    --bg:#FAFAF8; --ink:#111; --sub:#6B6B6B; --mute:#A3A3A3; --line:#E8E8E4; --card:#FFFFFF;
+    --shade:#E9E9E6; --accent:linear-gradient(120deg,#4f46e5,#2563eb 55%,#06b6d4);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);
+       line-height:1.6;-webkit-font-smoothing:antialiased;word-break:keep-all}
+  a{color:inherit}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+  [data-lang="en"] .ko,[data-lang="ko"] .en{display:none!important}
+
+  /* nav */
+  nav{display:flex;align-items:center;justify-content:space-between;height:72px}
+  .wordmark{font-size:26px;font-weight:700;letter-spacing:-.02em;background:var(--accent);-webkit-background-clip:text;background-clip:text;color:transparent;text-decoration:none}
+  .navr{display:flex;gap:10px;align-items:center}
+  .lang{font:inherit;font-size:13px;color:var(--sub);background:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
+  .lang:hover{color:var(--ink);border-color:#cfcfca}
+
+  /* buttons */
+  .btn{display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 26px;border-radius:999px;background:var(--ink);color:#fff;
+       font-weight:600;font-size:16px;text-decoration:none;transition:transform .15s}
+  .btn:hover{transform:translateY(-1px)}
+  .btn svg{width:20px;height:20px}
+  .btn.sm{height:40px;padding:0 18px;font-size:14px}
+  .meta{font-size:13px;color:var(--mute);margin-top:14px}
+
+  /* hero */
+  .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;padding:64px 0 96px}
+  h1{font-size:clamp(40px,6vw,68px);line-height:1.12;letter-spacing:-.035em;font-weight:700}
+  .lead{font-size:clamp(17px,2vw,20px);color:var(--sub);margin:22px 0 34px;max-width:30em}
+
+  /* phone shade mock */
+  .phone{justify-self:center;width:340px;max-width:100%;border-radius:44px;background:#111;padding:12px;box-shadow:0 30px 80px -30px rgba(0,0,0,.35)}
+  .screen{border-radius:34px;background:var(--shade);padding:22px 14px 26px;min-height:520px;position:relative;overflow:hidden}
+  .clock{color:#fff;mix-blend-mode:normal;font-size:40px;font-weight:600;letter-spacing:-.02em;color:#333;padding:0 10px}
+  .date{font-size:13px;color:#777;padding:0 12px 16px}
+  .noti{background:#fff;border-radius:22px;padding:14px 16px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start}
+  .ic{width:34px;height:34px;border-radius:10px;flex:none;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff;background:#111}
+  .noti .app{font-size:11px;color:#888}
+  .noti .t{font-size:14px;font-weight:600;line-height:1.35}
+  .noti .s{font-size:12.5px;color:#666;margin-top:2px}
+  .acts{display:flex;gap:8px;margin-top:10px}
+  .chip{font-size:12px;font-weight:600;border-radius:999px;padding:6px 14px;border:1px solid #ddd}
+  .chip.on{background:#111;color:#fff;border-color:#111}
+  .zi{box-shadow:0 0 0 1.5px #111}
+  .ghost{opacity:.45;transform:scale(.97)}
+  .swap{transition:opacity .45s, transform .45s}
+  .swap.out{opacity:0;transform:translateY(6px)}
+
+  /* sections */
+  section{padding:96px 0;border-top:1px solid var(--line)}
+  .kicker{font-size:13px;font-weight:600;color:var(--sub);letter-spacing:.04em;margin-bottom:14px}
+  h2{font-size:clamp(30px,4vw,44px);line-height:1.2;letter-spacing:-.03em;font-weight:700;max-width:16em}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:48px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px}
+  .card h3{font-size:20px;letter-spacing:-.02em;margin-bottom:8px}
+  .card p{color:var(--sub);font-size:15px}
+  .mini{margin-top:22px;background:var(--bg);border-radius:16px;padding:14px;font-size:13.5px}
+  .mini b{font-weight:600}
+  .mini .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .mini .dim{color:var(--mute)}
+
+  /* before / after */
+  .ba{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:48px}
+  .col{border-radius:24px;padding:24px;border:1px solid var(--line);background:var(--card)}
+  .col h4{font-size:14px;color:var(--sub);font-weight:600;margin-bottom:14px}
+  .line{font-size:13.5px;padding:10px 12px;border-radius:12px;background:var(--bg);margin-bottom:6px;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .line.big{background:#111;color:#fff;font-weight:600;white-space:normal}
+
+  /* privacy */
+  .priv{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+  .list{display:grid;gap:14px;margin-top:4px}
+  .li{display:flex;gap:14px;align-items:flex-start;padding:18px 20px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+  .li .n{font-weight:700;font-size:14px;width:26px;height:26px;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;flex:none}
+  .li b{display:block;font-size:16px}
+  .li span{color:var(--sub);font-size:14.5px}
+
+  /* faq */
+  details{border-bottom:1px solid var(--line);padding:22px 0}
+  summary{list-style:none;cursor:pointer;font-size:18px;font-weight:600;display:flex;justify-content:space-between;gap:16px}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";color:var(--mute);font-weight:400}
+  details[open] summary::after{content:"–"}
+  details p{color:var(--sub);margin-top:10px;font-size:15.5px;max-width:40em}
+
+  /* cta */
+  .final{text-align:center;padding:120px 0}
+  .final h2{margin:0 auto 30px}
+
+  footer{border-top:1px solid var(--line);padding:28px 0 40px;font-size:13px;color:var(--mute);display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
+  footer a{color:var(--sub);text-decoration:none}
+  footer a:hover{color:var(--ink)}
+  footer .links{display:flex;gap:18px}
+
+  @media (max-width:860px){
+    .hero{grid-template-columns:1fr;gap:48px;padding:36px 0 72px}
+    .grid3,.ba,.priv{grid-template-columns:minmax(0,1fr)} /* minmax(0,…): nowrap 줄이 열을 밀어내 가로로 넘치는 것 방지 */
+    section{padding:72px 0}
+  }
+  @media (prefers-reduced-motion:reduce){.swap{transition:none}}
 </style>
 </head>
 <body data-lang="ko">
 <div class="wrap">
-  <div class="langbar">
-    <button id="langBtn" type="button"><span class="ko">EN</span><span class="en">한국어</span></button>
-  </div>
 
-  <div class="main">
-    <header>
-      <div class="logo" aria-label="ziai logo">
-        <svg viewBox="0 0 108 108" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="zi" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#4f46e5"/>
-              <stop offset="0.55" stop-color="#2563eb"/>
-              <stop offset="1" stop-color="#06b6d4"/>
-            </linearGradient>
-          </defs>
-          <path fill="url(#zi)" d="M26,38 H58 V48 H26 Z"/>
-          <path fill="url(#zi)" d="M47,48 L58,48 L37,62 L26,62 Z"/>
-          <path fill="url(#zi)" d="M26,62 H58 V72 H26 Z"/>
-          <path fill="url(#zi)" d="M66,38 H80 V72 H66 Z"/>
-        </svg>
+  <nav>
+    <a class="wordmark" href="/">zi</a>
+    <div class="navr">
+      <button class="lang" id="langBtn" type="button"><span class="ko">EN</span><span class="en">한국어</span></button>
+      <a class="btn sm" href="https://play.google.com/store/apps/details?id=app.ziai"><span class="ko">앱 받기</span><span class="en">Get the app</span></a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div>
+      <h1><span class="ko">알림은<br>zi가 먼저 볼게요.</span><span class="en">zi reads your<br>notifications first.</span></h1>
+      <p class="lead">
+        <span class="ko">중요한 건 알림창 맨 위에 한 줄로. 나머지는 조용히 정리해 둡니다. 그리고 필요한 순간엔 먼저 물어봐요 — "다시 걸까요?"</span>
+        <span class="en">What matters sits in one line at the top of your shade. The rest is tidied away quietly. And when it counts, zi asks first — "Call back?"</span>
+      </p>
+      <a class="btn" href="https://play.google.com/store/apps/details?id=app.ziai">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.6 2.3 13.5 12l-9.9 9.7a1.6 1.6 0 0 1-.6-1.3V3.6c0-.5.2-1 .6-1.3Zm11 10.8 2.6 2.6-11 6.3 8.4-8.9Zm3.9-3.9 2.6 1.5c.9.5.9 1.8 0 2.3l-2.6 1.5-2.8-2.7 2.8-2.6Zm-1.3-.8-2.6 2.6-8.4-8.9 11 6.3Z"/></svg>
+        <span class="ko">Google Play에서 받기</span><span class="en">Get it on Google Play</span>
+      </a>
+      <p class="meta"><span class="ko">Android · 가입 없음 · 알림 내용은 폰에만</span><span class="en">Android · No sign-up · Content stays on your phone</span></p>
+    </div>
+
+    <div class="phone" aria-hidden="true">
+      <div class="screen">
+        <div class="clock">9:41</div>
+        <div class="date"><span class="ko">12월 17일 목요일</span><span class="en">Thursday, December 17</span></div>
+
+        <div class="noti zi">
+          <div class="ic">zi</div>
+          <div style="flex:1">
+            <div class="app">zi</div>
+            <div class="swap" id="sw">
+              <div class="t" id="swT"></div>
+              <div class="s" id="swS"></div>
+              <div class="acts"><span class="chip on" id="swA"></span><span class="chip"><span class="ko">정리하기</span><span class="en">Tidy</span></span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="noti ghost"><div class="ic" style="background:#3DA9A1">⚡</div><div><div class="t" style="font-weight:500"><span class="ko">충전 중</span><span class="en">Charging</span></div></div></div>
+        <div class="noti ghost"><div class="ic" style="background:#9AA0A6">♪</div><div><div class="t" style="font-weight:500"><span class="ko">음악 재생 중</span><span class="en">Now playing</span></div></div></div>
       </div>
-      <p class="tag ko"><span class="brand">ziai</span> — 먼저 움직이는 AI</p>
-      <p class="tag en"><span class="brand">ziai</span> — the AI that moves first</p>
-    </header>
-
-    <div class="points">
-      <details class="point">
-        <summary>
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5z"/><path d="M12 8v4"/><path d="M12 15.5h.01"/></svg>
-          <span class="ptitle"><span class="ko">먼저 물어봅니다</span><span class="en">Asks first</span></span>
-          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-        </summary>
-        <div class="desc ko">깨우지 않아도 ziai가 알림을 읽고 정제해, 중요한 건 "이거 지금 볼까요?" 하고 먼저 물어봅니다.</div>
-        <div class="desc en">Without being opened, ziai reads and distills your notifications — and asks "Want to see this now?" for the ones that matter.</div>
-      </details>
-
-      <details class="point">
-        <summary>
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg>
-          <span class="ptitle"><span class="ko">내용은 폰에만</span><span class="en">Content stays on your phone</span></span>
-          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-        </summary>
-        <div class="desc ko">알림 원문·발신자는 기기 밖으로 나가지 않습니다. 서비스 개선용 익명 라벨만 전송하고, 설정에서 끌 수 있어요. 가입·로그인 없음.</div>
-        <div class="desc en">Notification text and senders never leave your device. Only anonymous labels are sent to improve ziai, and you can turn that off. No sign-up, no login.</div>
-      </details>
-
-      <details class="point">
-        <summary>
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6.5 8v5l-3 1.5V13L4 5z"/></svg>
-          <span class="ptitle"><span class="ko">덜 울리되, 안 놓침</span><span class="en">Less noise, nothing missed</span></span>
-          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-        </summary>
-        <div class="desc ko">소음은 조용히 접고, 놓치면 안 되는 것만 남깁니다. 결정엔 A부터 Z까지 — ziai는 마지막 Z(결론)를 제안하고 확인받습니다.</div>
-        <div class="desc en">The noise is quietly folded away; only what you can't afford to miss remains. From A to Z, ziai proposes the final Z — the conclusion — and asks you to confirm.</div>
-      </details>
     </div>
   </div>
 
+  <!-- WHAT -->
+  <section id="what">
+    <div class="kicker"><span class="ko">zi가 하는 일</span><span class="en">What zi does</span></div>
+    <h2><span class="ko">알림을 정리하는 앱이 아니라,<br>다음 행동을 줄여주는 비서.</span><span class="en">Not another inbox.<br>An assistant that cuts your next step.</span></h2>
+    <div class="grid3">
+      <div class="card">
+        <h3><span class="ko">먼저 물어봐요</span><span class="en">It asks first</span></h3>
+        <p><span class="ko">부르지 않아도 zi가 먼저 말을 겁니다. 실행은 항상 확인받고 나서.</span><span class="en">You don't have to open it — zi speaks up. It always asks before acting.</span></p>
+        <div class="mini">
+          <div><b><span class="ko">인증번호 482910. 복사해드릴까요?</span><span class="en">Code 482910. Copy it?</span></b></div>
+          <div class="acts"><span class="chip on"><span class="ko">복사</span><span class="en">Copy</span></span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3><span class="ko">덜 울려요</span><span class="en">Fewer pings</span></h3>
+        <p><span class="ko">광고·단톡·소음은 알림창에서 치우고 zi 요약에 모아둡니다. 인증번호·부재중·금융은 그대로 남겨요.</span><span class="en">Ads, group chats and noise leave the shade and gather in zi's summary. Codes, missed calls and banking stay put.</span></p>
+        <div class="mini">
+          <div class="row"><span><span class="ko">광고 · 단톡 · 쇼핑</span><span class="en">Ads · Groups · Shopping</span></span><span class="dim"><span class="ko">9건 정리</span><span class="en">9 tidied</span></span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3><span class="ko">바로 연결해요</span><span class="en">Straight there</span></h3>
+        <p><span class="ko">앱 이름, 사람 이름, "내일 7시 알람"까지 한 줄로. 그 밖의 질문은 Claude·ChatGPT·Gemini로 넘겨줘요.</span><span class="en">App names, people, "alarm 7am tomorrow" — one line. Anything else goes to Claude, ChatGPT or Gemini.</span></p>
+        <div class="mini">
+          <div class="row"><span class="dim"><span class="ko">물어보세요</span><span class="en">Ask</span></span><span>↑</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BEFORE / AFTER -->
+  <section>
+    <div class="kicker"><span class="ko">알림창, 이렇게 바뀝니다</span><span class="en">Your shade, before and after</span></div>
+    <h2><span class="ko">열두 줄이 한 줄로.</span><span class="en">Twelve lines become one.</span></h2>
+    <div class="ba">
+      <div class="col">
+        <h4><span class="ko">지금</span><span class="en">Now</span></h4>
+        <div class="line">카카오톡 · 아파트 입주민방 32</div>
+        <div class="line">쇼핑 · (광고) 오늘만 특가 세일</div>
+        <div class="line">카카오톡 · 엄마: 저녁 먹었어?</div>
+        <div class="line">배송 · 상품이 배송 출발했습니다</div>
+        <div class="line">게임 · 지금 접속하면 보상 지급</div>
+        <div class="line">전화 · 부재중 전화 1통</div>
+        <div class="line">뉴스 · 오늘의 주요 소식</div>
+        <div class="line" style="color:var(--mute)"><span class="ko">+ 5개 더</span><span class="en">+ 5 more</span></div>
+      </div>
+      <div class="col">
+        <h4><span class="ko">zi와 함께</span><span class="en">With zi</span></h4>
+        <div class="line big"><span class="ko">엄마 전화 못 받았어요. 다시 걸까요?</span><span class="en">Missed a call from Mom. Call back now?</span><br><span style="font-weight:400;opacity:.7;font-size:12.5px"><span class="ko">연락 1 · 택배 도착 · 9건 정리</span><span class="en">1 message · Parcel arrived · 9 tidied</span></span></div>
+        <div class="line"><span class="ko">전화 · 부재중 전화 1통 (그대로 둠)</span><span class="en">Phone · 1 missed call (kept)</span></div>
+        <div class="line" style="color:var(--mute);margin-top:18px"><span class="ko">나머지 9건은 zi 요약에 조용히 모아뒀어요 — 놓치는 건 없어요.</span><span class="en">The other 9 sit quietly in zi's summary — nothing lost.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRIVACY -->
+  <section>
+    <div class="priv">
+      <div>
+        <div class="kicker"><span class="ko">개인정보</span><span class="en">Privacy</span></div>
+        <h2><span class="ko">알림 내용은<br>폰 밖으로 나가지 않아요.</span><span class="en">Your notifications<br>never leave your phone.</span></h2>
+      </div>
+      <div class="list">
+        <div class="li"><div class="n">1</div><div><b><span class="ko">원문·발신자 전송 없음</span><span class="en">No content, no senders</span></b><span><span class="ko">알림 제목·본문·보낸 사람·번호는 기기 안에서만 처리합니다.</span><span class="en">Titles, text, senders and numbers are processed on your device only.</span></span></div></div>
+        <div class="li"><div class="n">2</div><div><b><span class="ko">익명 라벨만, 끌 수 있음</span><span class="en">Anonymous labels, opt-out</span></b><span><span class="ko">zi를 개선하는 익명 라벨만 보내고, 처음 쓸 때 직접 고릅니다. 설정에서 언제든 끌 수 있어요.</span><span class="en">Only anonymous labels that improve zi — you choose on first launch and can turn it off anytime.</span></span></div></div>
+        <div class="li"><div class="n">3</div><div><b><span class="ko">가입·로그인 없음</span><span class="en">No account</span></b><span><span class="ko">계정도, 서버에 쌓이는 내 데이터도 없습니다.</span><span class="en">No account, and none of your data piling up on a server.</span></span></div></div>
+        <a href="/privacy" style="font-size:14px;color:var(--sub)"><span class="ko">개인정보처리방침 전문 보기 →</span><span class="en">Read the full privacy policy →</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section>
+    <div class="kicker">FAQ</div>
+    <h2><span class="ko">자주 묻는 질문</span><span class="en">Questions</span></h2>
+    <div style="margin-top:28px">
+      <details><summary><span class="ko">아이폰에서도 쓸 수 있나요?</span><span class="en">Does it work on iPhone?</span></summary>
+        <p><span class="ko">지금은 안드로이드만 지원해요. iPhone은 다른 앱의 알림을 읽을 수 없게 되어 있어서요.</span><span class="en">Android only for now. iPhone doesn't let apps read other apps' notifications.</span></p></details>
+      <details><summary><span class="ko">알림을 놓치지는 않나요?</span><span class="en">Will I miss anything?</span></summary>
+        <p><span class="ko">치운 알림도 zi 요약과 기록에 그대로 남아요. 인증번호·부재중 전화·금융 알림은 알림창에서 치우지 않습니다. "알림창은 그대로 두기"를 고르면 알림창은 손대지 않아요.</span><span class="en">Anything tidied stays in zi's summary and history. Codes, missed calls and banking are never removed from the shade — and you can choose to leave the shade untouched.</span></p></details>
+      <details><summary><span class="ko">zi가 직접 AI 답변을 하나요?</span><span class="en">Does zi answer like a chatbot?</span></summary>
+        <p><span class="ko">zi는 알림을 정리하고 연결합니다. 알림 기록에 관한 건 zi가 바로 찾아주고, 그 밖의 질문은 고른 AI 앱(Claude·ChatGPT·Gemini)으로 넘겨드려요.</span><span class="en">zi tidies and connects. It answers from your notification history, and hands other questions to the AI app you pick (Claude, ChatGPT or Gemini).</span></p></details>
+      <details><summary><span class="ko">어떤 권한이 필요한가요?</span><span class="en">What permissions does it need?</span></summary>
+        <p><span class="ko">알림 접근(알림을 읽기 위해)과 알림 표시(요약을 띄우기 위해)가 필요하고, 사용 정보 접근은 선택이에요. 켜면 앱에서 읽은 알림이 요약에서 자동으로 사라집니다.</span><span class="en">Notification access (to read) and notification display (to show the summary). Usage access is optional — with it, things you've read in an app clear from the summary on their own.</span></p></details>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <div class="final">
+    <h2><span class="ko">오늘 밤부터,<br>덜 울리는 폰.</span><span class="en">Starting tonight,<br>a quieter phone.</span></h2>
+    <a class="btn" href="https://play.google.com/store/apps/details?id=app.ziai"><span class="ko">Google Play에서 받기</span><span class="en">Get it on Google Play</span></a>
+  </div>
+
   <footer>
-    © 2026 ziai
-    <span class="dot">·</span>
-    <a href="/privacy"><span class="ko">개인정보처리방침</span><span class="en">Privacy</span></a>
-    <span class="dot">·</span>
-    <a href="mailto:dlduddn6060@gmail.com?subject=ziai%20%EB%AC%B8%EC%9D%98"><span class="ko">문의</span><span class="en">Contact</span></a>
+    <span>© 2026 ziai</span>
+    <span class="links">
+      <a href="/privacy"><span class="ko">개인정보처리방침</span><span class="en">Privacy</span></a>
+      <a href="mailto:dlduddn6060@gmail.com?subject=zi%20%EB%AC%B8%EC%9D%98"><span class="ko">문의</span><span class="en">Contact</span></a>
+    </span>
   </footer>
 </div>
 
 <script>
-  (function () {
-    var body = document.body, btn = document.getElementById('langBtn'), html = document.documentElement;
-    btn.addEventListener('click', function () {
-      var next = body.getAttribute('data-lang') === 'ko' ? 'en' : 'ko';
-      body.setAttribute('data-lang', next);
-      html.setAttribute('lang', next);
-    });
-  })();
+(function(){
+  var body=document.body, html=document.documentElement;
+  var saved=null; try{saved=localStorage.getItem('zi_lang')}catch(e){}
+  var initial=saved||((navigator.language||'ko').toLowerCase().indexOf('ko')===0?'ko':'en');
+  function setLang(l){body.setAttribute('data-lang',l);html.setAttribute('lang',l);try{localStorage.setItem('zi_lang',l)}catch(e){};render()}
+  document.getElementById('langBtn').addEventListener('click',function(){setLang(body.getAttribute('data-lang')==='ko'?'en':'ko')});
+
+  var S={
+    ko:[["엄마 부재중 1통. 다시 걸까요?","연락 1 · 택배 도착 · 9건 정리","전화"],
+        ["인증번호 482910. 복사해드릴까요?","결제 1 · 4건 정리","복사"],
+        ["엄마·민수 연락 3건. 열어보실래요?","택배 도착 · 12건 정리 · 급한 건 없어요","열기"]],
+    en:[["Missed a call from Mom. Call back?","1 message · Parcel arrived · 9 tidied","Call"],
+        ["Code 482910. Copy it?","1 payment · 4 tidied","Copy"],
+        ["Mom and Min: 3 messages. Open?","Parcel arrived · 12 tidied","Open"]]
+  };
+  var i=0, sw=document.getElementById('sw');
+  function render(){var l=body.getAttribute('data-lang'),s=S[l][i];
+    document.getElementById('swT').textContent=s[0];document.getElementById('swS').textContent=s[1];document.getElementById('swA').textContent=s[2];}
+  setLang(initial);
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!reduce) setInterval(function(){sw.classList.add('out');setTimeout(function(){i=(i+1)%3;render();sw.classList.remove('out')},450)},3600);
+})();
 </script>
 </body>
 </html>
